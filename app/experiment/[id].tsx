@@ -12,6 +12,7 @@ import {
 import { DisclaimerBanner } from '@/components/DisclaimerBanner';
 import { PrimaryButton } from '@/components/PrimaryButton';
 import { SymptomSliders } from '@/components/SymptomSliders';
+import { Palette } from '@/constants/Colors';
 import { getExperiment, saveSymptomBaseline } from '@/src/lib/db/queries';
 import {
   advanceToChallenge,
@@ -92,7 +93,7 @@ export default function ExperimentDetailScreen() {
           <PrimaryButton
             label="Decline"
             disabled={busy}
-            style={{ backgroundColor: '#6B7280' }}
+            style={{ backgroundColor: Palette.neutral }}
             onPress={() =>
               act(async () => {
                 await declineExperiment(exp.id);
@@ -184,16 +185,16 @@ const styles = StyleSheet.create({
   center: { flex: 1, alignItems: 'center', justifyContent: 'center' },
   content: { padding: 16, paddingBottom: 48 },
   h1: { fontSize: 24, fontWeight: '800' },
-  meta: { color: '#6B7280', marginTop: 4, marginBottom: 8 },
-  body: { color: '#374151', lineHeight: 20, marginBottom: 12 },
+  meta: { color: Palette.neutral, marginTop: 4, marginBottom: 8 },
+  body: { color: Palette.ink, lineHeight: 20, marginBottom: 12 },
   section: { fontWeight: '700', fontSize: 16, marginTop: 12, marginBottom: 8 },
   card: {
     marginTop: 16,
-    backgroundColor: '#F9FAFB',
+    backgroundColor: Palette.canvas,
     borderRadius: 12,
     padding: 12,
     borderWidth: 1,
-    borderColor: '#E5E7EB',
+    borderColor: Palette.border,
   },
-  raw: { fontFamily: 'monospace', fontSize: 12, color: '#374151' },
+  raw: { fontFamily: 'monospace', fontSize: 12, color: Palette.ink },
 });

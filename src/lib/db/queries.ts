@@ -4,6 +4,7 @@ import type {
   Experiment,
   ExperimentStatus,
   Insight,
+  ManualMetricLog,
   MealIngredientRow,
   MealLog,
   MealParseResult,
@@ -60,6 +61,66 @@ export async function getLatestOnboardingBaseline(): Promise<SymptomBaseline | n
   const db = await getDb();
   return db.getFirstAsync<SymptomBaseline>(
     `SELECT * FROM symptom_baselines WHERE context = 'onboarding' ORDER BY recorded_at DESC LIMIT 1`
+  );
+}
+
+export async function saveManualMetricLog(input: {
+  metricId: string;
+  valueReal?: number | null;
+  valueJson?: string | null;
+  notes?: string | null;
+}): Promise<ManualMetricLog> {
+  const user = await ensureLocalUser();
+  const db = await getDb();
+  const row: ManualMetricLog = {
+    id: newId(),
+    user_id: user.id,
+    metric_id: input.metricId,
+    recorded_at: new Date().toISOString(),
+    value_real: input.valueReal ?? null,
+    value_json: input.valueJson ?? null,
+    notes: input.notes ?? null,
+  };
+  await db.runAsync(
+    `INSERT INTO manual_metric_logs
+     (id, user_id, metric_id, recorded_at, value_real, value_json, notes)
+     VALUES (?, ?, ?, ?, ?, ?, ?)`,
+    [
+      row.id,
+      row.user_id,
+      row.metric_id,
+      row.recorded_at,
+      row.value_real,
+      row.value_json,
+      row.notes,
+    ]
+  );
+  return row;
+}
+
+export async function getLatestManualMetricLog(
+  metricId: string
+): Promise<ManualMetricLog | null> {
+  const db = await getDb();
+  return db.getFirstAsync<ManualMetricLog>(
+    `SELECT * FROM manual_metric_logs
+     WHERE metric_id = ?
+     ORDER BY recorded_at DESC
+     LIMIT 1`,
+    [metricId]
+  );
+}
+
+export async function listManualMetricLogsSince(
+  metricId: string,
+  sinceIso: string
+): Promise<ManualMetricLog[]> {
+  const db = await getDb();
+  return db.getAllAsync<ManualMetricLog>(
+    `SELECT * FROM manual_metric_logs
+     WHERE metric_id = ? AND recorded_at >= ?
+     ORDER BY recorded_at ASC`,
+    [metricId, sinceIso]
   );
 }
 
@@ -176,14 +237,38 @@ export async function getMealIngredients(
 }
 
 export async function upsertBiometricSummary(
-  row: Omit<BiometricDailySummary, 'id'> & { id?: string }
+  row: Omit<
+    BiometricDailySummary,
+    | 'id'
+    | 'spo2_avg_pct'
+    | 'respiratory_rate_avg'
+    | 'deep_sleep_fraction'
+    | 'sleep_efficiency'
+    | 'sleep_duration_hours'
+    | 'steps_day'
+    | 'exercise_minutes'
+  > &
+    Partial<
+      Pick<
+        BiometricDailySummary,
+        | 'spo2_avg_pct'
+        | 'respiratory_rate_avg'
+        | 'deep_sleep_fraction'
+        | 'sleep_efficiency'
+        | 'sleep_duration_hours'
+        | 'steps_day'
+        | 'exercise_minutes'
+      >
+    > & { id?: string }
 ): Promise<void> {
   const db = await getDb();
   const id = row.id ?? newId();
   await db.runAsync(
     `INSERT INTO biometric_daily_summaries
-     (id, user_id, sleep_date, sleep_start, sleep_end, hrv_rmssd_ms, rhr_bpm, skin_temp_delta_c, sleep_restlessness_score, source, qc_flag)
-     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+     (id, user_id, sleep_date, sleep_start, sleep_end, hrv_rmssd_ms, rhr_bpm, skin_temp_delta_c, sleep_restlessness_score,
+      spo2_avg_pct, respiratory_rate_avg, deep_sleep_fraction, sleep_efficiency, sleep_duration_hours,
+      steps_day, exercise_minutes, source, qc_flag)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
      ON CONFLICT(user_id, sleep_date) DO UPDATE SET
        sleep_start = excluded.sleep_start,
        sleep_end = excluded.sleep_end,
@@ -191,6 +276,13 @@ export async function upsertBiometricSummary(
        rhr_bpm = excluded.rhr_bpm,
        skin_temp_delta_c = excluded.skin_temp_delta_c,
        sleep_restlessness_score = excluded.sleep_restlessness_score,
+       spo2_avg_pct = excluded.spo2_avg_pct,
+       respiratory_rate_avg = excluded.respiratory_rate_avg,
+       deep_sleep_fraction = excluded.deep_sleep_fraction,
+       sleep_efficiency = excluded.sleep_efficiency,
+       sleep_duration_hours = excluded.sleep_duration_hours,
+       steps_day = excluded.steps_day,
+       exercise_minutes = excluded.exercise_minutes,
        source = excluded.source,
        qc_flag = excluded.qc_flag`,
     [
@@ -203,13 +295,20 @@ export async function upsertBiometricSummary(
       row.rhr_bpm,
       row.skin_temp_delta_c,
       row.sleep_restlessness_score,
+      row.spo2_avg_pct ?? null,
+      row.respiratory_rate_avg ?? null,
+      row.deep_sleep_fraction ?? null,
+      row.sleep_efficiency ?? null,
+      row.sleep_duration_hours ?? null,
+      row.steps_day ?? null,
+      row.exercise_minutes ?? null,
       row.source,
       row.qc_flag,
     ]
   );
 }
 
-export async function listBiometrics(limit = 14): Promise<BiometricDailySummary[]> {
+export async function listBiometrics(limit = 90): Promise<BiometricDailySummary[]> {
   const db = await getDb();
   return db.getAllAsync<BiometricDailySummary>(
     `SELECT * FROM biometric_daily_summaries ORDER BY sleep_date DESC LIMIT ?`,
@@ -235,8 +334,10 @@ export async function replaceInsights(rows: Insight[]): Promise<void> {
   for (const row of rows) {
     await db.runAsync(
       `INSERT INTO insights
-       (id, user_id, ingredient_id, window_start, window_end, hit_rate, mean_hrv_delta_pct, n_exposed, n_control, collinear_ingredient_ids_json, phase, copy_template_id, created_at)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+       (id, user_id, ingredient_id, window_start, window_end, hit_rate, mean_hrv_delta_pct,
+        primary_metric, metric_signals_json, analysis_window_days, confidence_tier, windows_confirmed,
+        n_exposed, n_control, collinear_ingredient_ids_json, phase, copy_template_id, created_at)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
       [
         row.id,
         row.user_id,
@@ -245,6 +346,11 @@ export async function replaceInsights(rows: Insight[]): Promise<void> {
         row.window_end,
         row.hit_rate,
         row.mean_hrv_delta_pct,
+        row.primary_metric ?? 'hrv',
+        row.metric_signals_json ?? '[]',
+        row.analysis_window_days ?? 14,
+        row.confidence_tier ?? 'emerging',
+        row.windows_confirmed ?? 1,
         row.n_exposed,
         row.n_control,
         row.collinear_ingredient_ids_json,
@@ -262,7 +368,14 @@ export async function listInsights(): Promise<Insight[]> {
     `SELECT ins.*, i.canonical_name AS ingredient_name
      FROM insights ins
      JOIN ingredients i ON i.id = ins.ingredient_id
-     ORDER BY ins.hit_rate DESC, ins.mean_hrv_delta_pct ASC`
+     ORDER BY
+       CASE ins.confidence_tier
+         WHEN 'strong' THEN 3
+         WHEN 'established' THEN 2
+         ELSE 1
+       END DESC,
+       ins.hit_rate DESC,
+       ins.mean_hrv_delta_pct ASC`
   );
 }
 
@@ -315,18 +428,75 @@ export async function seedTestActiveCorrelation(): Promise<void> {
   await db.runAsync(
     `INSERT INTO insights
      (id, user_id, ingredient_id, window_start, window_end, hit_rate, mean_hrv_delta_pct,
+      primary_metric, metric_signals_json, analysis_window_days, confidence_tier, windows_confirmed,
       n_exposed, n_control, collinear_ingredient_ids_json, phase, copy_template_id, created_at)
-     VALUES (?, ?, ?, ?, ?, 0.82, -16.5, 5, 4, '[]', 'active', 'active_correlation', ?)`,
-    [newId(), user.id, tomatoId, start, end, now]
+     VALUES (?, ?, ?, ?, ?, 0.82, -16.5, 'hrv', ?, 30, 'established', 2, 5, 4, '[]', 'active', 'active_correlation', ?)`,
+    [
+      newId(),
+      user.id,
+      tomatoId,
+      start,
+      end,
+      JSON.stringify([
+        {
+          metric_id: 'hrv',
+          label: 'Heart rate variability (HRV)',
+          phrase: 'sleeping HRV',
+          worse_when: 'lower',
+          hit_rate: 0.82,
+          mean_delta_pct: -16.5,
+          mean_adverse_pct: 16.5,
+          n_exposed: 5,
+          n_with_metric: 5,
+          direction_copy: 'about 17% lower',
+        },
+      ]),
+      now,
+    ]
   );
 
   // Unclear multi-suspect finding (milk vs soy)
   await db.runAsync(
     `INSERT INTO insights
      (id, user_id, ingredient_id, window_start, window_end, hit_rate, mean_hrv_delta_pct,
+      primary_metric, metric_signals_json, analysis_window_days, confidence_tier, windows_confirmed,
       n_exposed, n_control, collinear_ingredient_ids_json, phase, copy_template_id, created_at)
-     VALUES (?, ?, ?, ?, ?, 0.74, -14.0, 6, 4, ?, 'active', 'active_correlation', ?)`,
-    [newId(), user.id, milkId, start, end, JSON.stringify([soyId]), now]
+     VALUES (?, ?, ?, ?, ?, 0.74, -14.0, 'hrv', ?, 30, 'established', 2, 6, 4, ?, 'active', 'active_correlation', ?)`,
+    [
+      newId(),
+      user.id,
+      milkId,
+      start,
+      end,
+      JSON.stringify([
+        {
+          metric_id: 'hrv',
+          label: 'Heart rate variability (HRV)',
+          phrase: 'sleeping HRV',
+          worse_when: 'lower',
+          hit_rate: 0.74,
+          mean_delta_pct: -14,
+          mean_adverse_pct: 14,
+          n_exposed: 6,
+          n_with_metric: 6,
+          direction_copy: 'about 14% lower',
+        },
+        {
+          metric_id: 'rhr',
+          label: 'Resting heart rate',
+          phrase: 'resting heart rate',
+          worse_when: 'higher',
+          hit_rate: 0.7,
+          mean_delta_pct: 8,
+          mean_adverse_pct: 8,
+          n_exposed: 6,
+          n_with_metric: 6,
+          direction_copy: 'about 8% higher',
+        },
+      ]),
+      JSON.stringify([soyId]),
+      now,
+    ]
   );
 }
 
@@ -471,7 +641,7 @@ export async function getFirstMealDateWithIngredientOnOrAfter(
   return row?.d ?? null;
 }
 
-/** True if we have overnight HRV for a sleep night on/after the given date. */
+/** True if we have overnight vitals for a sleep night on/after the given date. */
 export async function hasSleepMetricsOnOrAfter(
   onOrAfterDate: string
 ): Promise<boolean> {
@@ -480,7 +650,13 @@ export async function hasSleepMetricsOnOrAfter(
     `SELECT COUNT(*) as n
      FROM biometric_daily_summaries
      WHERE date(sleep_date) >= date(?)
-       AND hrv_rmssd_ms IS NOT NULL`,
+       AND (
+         hrv_rmssd_ms IS NOT NULL
+         OR rhr_bpm IS NOT NULL
+         OR spo2_avg_pct IS NOT NULL
+         OR respiratory_rate_avg IS NOT NULL
+         OR sleep_restlessness_score IS NOT NULL
+       )`,
     [onOrAfterDate]
   );
   return (row?.n ?? 0) > 0;

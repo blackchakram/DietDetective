@@ -1,5 +1,6 @@
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
+import { Palette } from '@/constants/Colors';
 import type { ParsedIngredient } from '@/src/lib/types';
 
 export function IngredientList({
@@ -40,7 +41,7 @@ const styles = StyleSheet.create({
   row: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: '#F3F4F6',
+    backgroundColor: Palette.canvas,
     borderRadius: 8,
     paddingVertical: 6,
     paddingLeft: 10,
@@ -51,7 +52,7 @@ const styles = StyleSheet.create({
     flex: 1,
     fontSize: 14,
     fontWeight: '500',
-    color: '#111827',
+    color: Palette.ink,
   },
   removeBtn: {
     width: 28,
@@ -62,8 +63,8 @@ const styles = StyleSheet.create({
   removeIcon: {
     fontSize: 20,
     lineHeight: 22,
-    color: '#9CA3AF',
+    color: Palette.neutral,
     fontWeight: '400',
   },
-  empty: { color: '#6B7280', fontStyle: 'italic', fontSize: 14 },
+  empty: { color: Palette.neutral, fontStyle: 'italic', fontSize: 14 },
 });

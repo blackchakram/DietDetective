@@ -13,6 +13,7 @@ import {
 } from 'react-native';
 
 import { PrimaryButton } from '@/components/PrimaryButton';
+import { Palette } from '@/constants/Colors';
 import {
   finishTest,
   getTestProgress,
@@ -245,7 +246,7 @@ export default function ExperimentsScreen() {
       ) : (
         <View style={styles.emptyCard}>
           <Text style={styles.empty}>
-            No active test. When Insights finds a correlation, tap Start Test to begin.
+            No active test. When Correlations finds a pattern, tap Start Test to begin.
           </Text>
         </View>
       )}
@@ -352,7 +353,7 @@ export default function ExperimentsScreen() {
               value={noteDraft}
               onChangeText={setNoteDraft}
               placeholder="How did you feel?"
-              placeholderTextColor="#9CA3AF"
+              placeholderTextColor={Palette.neutral}
               multiline
               autoFocus
               selectTextOnFocus
@@ -380,16 +381,16 @@ export default function ExperimentsScreen() {
 
 const styles = StyleSheet.create({
   center: { flex: 1, alignItems: 'center', justifyContent: 'center' },
-  list: { padding: 16, flexGrow: 1, backgroundColor: '#F3F4F6', paddingBottom: 40 },
-  pageTitle: { fontSize: 22, fontWeight: '800', color: '#111827', marginBottom: 14 },
+  list: { padding: 16, flexGrow: 1, backgroundColor: Palette.canvas, paddingBottom: 40 },
+  pageTitle: { fontSize: 22, fontWeight: '800', color: Palette.ink, marginBottom: 14 },
   activeCard: {
-    backgroundColor: '#fff',
+    backgroundColor: Palette.surface,
     borderRadius: 14,
     padding: 16,
     borderWidth: 1,
-    borderColor: '#E5E7EB',
+    borderColor: Palette.border,
   },
-  activeTitle: { fontSize: 20, fontWeight: '800', color: '#111827', marginBottom: 14 },
+  activeTitle: { fontSize: 20, fontWeight: '800', color: Palette.ink, marginBottom: 14 },
   checkRow: { flexDirection: 'row', alignItems: 'flex-start', marginBottom: 12, gap: 10 },
   checkRowDisabled: { opacity: 0.45 },
   checkBox: {
@@ -397,96 +398,96 @@ const styles = StyleSheet.create({
     height: 22,
     borderRadius: 6,
     borderWidth: 2,
-    borderColor: '#D1D5DB',
+    borderColor: Palette.border,
     alignItems: 'center',
     justifyContent: 'center',
     marginTop: 1,
   },
-  checkBoxDone: { backgroundColor: '#059669', borderColor: '#059669' },
-  checkBoxDisabled: { borderColor: '#E5E7EB' },
-  checkMark: { color: '#fff', fontWeight: '800', fontSize: 13 },
+  checkBoxDone: { backgroundColor: Palette.primary, borderColor: Palette.primary },
+  checkBoxDisabled: { borderColor: Palette.border },
+  checkMark: { color: Palette.white, fontWeight: '800', fontSize: 13 },
   checkContent: { flex: 1 },
-  checkLabel: { color: '#374151', fontSize: 15, lineHeight: 22 },
-  checkLabelDone: { color: '#6B7280' },
-  checkLabelDisabled: { color: '#9CA3AF' },
+  checkLabel: { color: Palette.ink, fontSize: 15, lineHeight: 22 },
+  checkLabelDone: { color: Palette.neutral },
+  checkLabelDisabled: { color: Palette.neutral },
   noteRow: {
     flexDirection: 'row',
     alignItems: 'flex-start',
     marginTop: 6,
     gap: 8,
   },
-  notePreview: { flex: 1, color: '#4B5563', fontSize: 13, lineHeight: 18 },
+  notePreview: { flex: 1, color: Palette.ink, fontSize: 13, lineHeight: 18 },
   pencilBtn: {
     paddingHorizontal: 6,
     paddingVertical: 2,
   },
   pencilBtnDisabled: { opacity: 0.5 },
-  pencil: { fontSize: 18, color: '#2563EB' },
-  pencilDisabled: { color: '#9CA3AF' },
-  hint: { color: '#6B7280', fontSize: 13, lineHeight: 18, marginTop: 4 },
+  pencil: { fontSize: 18, color: Palette.tertiary },
+  pencilDisabled: { color: Palette.neutral },
+  hint: { color: Palette.neutral, fontSize: 13, lineHeight: 18, marginTop: 4 },
   resultsBox: {
     marginTop: 12,
-    backgroundColor: '#ECFDF5',
+    backgroundColor: Palette.primarySoft,
     borderRadius: 12,
     borderWidth: 1,
-    borderColor: '#6EE7B7',
+    borderColor: Palette.secondary,
     padding: 12,
   },
   resultSection: {},
-  resultsLabel: { fontWeight: '800', color: '#065F46', marginBottom: 6 },
-  resultsBody: { color: '#047857', lineHeight: 21, fontSize: 14 },
+  resultsLabel: { fontWeight: '800', color: Palette.primary, marginBottom: 6 },
+  resultsBody: { color: Palette.primary, lineHeight: 21, fontSize: 14 },
   tellMore: {
     flexDirection: 'row',
     alignItems: 'center',
     marginTop: 10,
     paddingVertical: 2,
   },
-  tellMoreText: { color: '#047857', fontWeight: '700', fontSize: 13 },
-  chevron: { color: '#047857', marginLeft: 6, fontSize: 12, fontWeight: '700' },
+  tellMoreText: { color: Palette.primary, fontWeight: '700', fontSize: 13 },
+  chevron: { color: Palette.primary, marginLeft: 6, fontSize: 12, fontWeight: '700' },
   details: {
     marginTop: 8,
-    backgroundColor: '#F0FDF4',
+    backgroundColor: Palette.primarySoft,
     borderRadius: 10,
     borderWidth: 1,
-    borderColor: '#A7F3D0',
+    borderColor: Palette.secondary,
     padding: 10,
     gap: 8,
   },
-  detailLine: { color: '#065F46', fontSize: 12, lineHeight: 18 },
+  detailLine: { color: Palette.primary, fontSize: 12, lineHeight: 18 },
   emptyCard: {
-    backgroundColor: '#fff',
+    backgroundColor: Palette.surface,
     borderRadius: 14,
     padding: 16,
     borderWidth: 1,
-    borderColor: '#E5E7EB',
+    borderColor: Palette.border,
   },
-  empty: { color: '#6B7280', lineHeight: 20 },
+  empty: { color: Palette.neutral, lineHeight: 20 },
   divider: {
     height: 1,
-    backgroundColor: '#D1D5DB',
+    backgroundColor: Palette.border,
     marginVertical: 22,
   },
   pastHeader: {
     fontSize: 13,
     fontWeight: '700',
-    color: '#6B7280',
+    color: Palette.neutral,
     textTransform: 'uppercase',
     letterSpacing: 0.4,
     marginBottom: 10,
   },
   pastCard: {
-    backgroundColor: '#fff',
+    backgroundColor: Palette.surface,
     borderRadius: 12,
     padding: 14,
     marginBottom: 10,
     borderWidth: 1,
-    borderColor: '#E5E7EB',
+    borderColor: Palette.border,
   },
-  pastTitle: { fontWeight: '700', fontSize: 16, color: '#111827' },
-  meta: { color: '#6B7280', marginTop: 4, fontSize: 13 },
-  pastSummary: { color: '#4B5563', marginTop: 8, lineHeight: 19, fontSize: 13 },
+  pastTitle: { fontWeight: '700', fontSize: 16, color: Palette.ink },
+  meta: { color: Palette.neutral, marginTop: 4, fontSize: 13 },
+  pastSummary: { color: Palette.ink, marginTop: 8, lineHeight: 19, fontSize: 13 },
   devBtn: { marginTop: 12, paddingVertical: 8 },
-  devBtnText: { color: '#9CA3AF', fontSize: 12, fontWeight: '600' },
+  devBtnText: { color: Palette.neutral, fontSize: 12, fontWeight: '600' },
   modalBackdrop: {
     flex: 1,
     backgroundColor: 'rgba(0,0,0,0.4)',
@@ -494,24 +495,24 @@ const styles = StyleSheet.create({
     padding: 20,
   },
   modalCard: {
-    backgroundColor: '#fff',
+    backgroundColor: Palette.surface,
     borderRadius: 14,
     padding: 16,
   },
   modalTitle: {
     fontSize: 16,
     fontWeight: '700',
-    color: '#111827',
+    color: Palette.ink,
     marginBottom: 10,
   },
   noteInput: {
     minHeight: 100,
     borderWidth: 1,
-    borderColor: '#D1D5DB',
+    borderColor: Palette.border,
     borderRadius: 10,
     padding: 12,
     textAlignVertical: 'top',
-    color: '#111827',
+    color: Palette.ink,
     fontSize: 15,
   },
   modalActions: {
@@ -521,5 +522,5 @@ const styles = StyleSheet.create({
     marginTop: 14,
   },
   modalCancel: { paddingVertical: 12, paddingHorizontal: 10 },
-  modalCancelText: { color: '#6B7280', fontWeight: '600' },
+  modalCancelText: { color: Palette.neutral, fontWeight: '600' },
 });

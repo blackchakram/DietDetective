@@ -1,5 +1,7 @@
 import { Pressable, StyleSheet, Text, ViewStyle } from 'react-native';
 
+import { Palette } from '@/constants/Colors';
+
 export function PrimaryButton({
   label,
   onPress,
@@ -24,12 +26,12 @@ export function PrimaryButton({
 
 const styles = StyleSheet.create({
   btn: {
-    backgroundColor: '#2563EB',
+    backgroundColor: Palette.primary,
     borderRadius: 12,
     paddingVertical: 14,
     paddingHorizontal: 16,
     alignItems: 'center',
   },
   disabled: { opacity: 0.5 },
-  label: { color: '#fff', fontWeight: '700', fontSize: 16 },
+  label: { color: Palette.white, fontWeight: '700', fontSize: 16 },
 });

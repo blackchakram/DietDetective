@@ -3,6 +3,11 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import type { Insight } from '@/src/lib/types';
 import { ELIMINATION_DAYS } from '@/src/lib/config';
+import {
+  metricDefById,
+  parseMetricSignals,
+} from '@/src/lib/correlation/metrics';
+import { Palette } from '@/constants/Colors';
 
 export type InsightSuspect = {
   id: string;
@@ -52,12 +57,61 @@ function joinNames(names: string[]): string {
   return `${cleaned.slice(0, -1).join(', ')}, and ${cleaned[cleaned.length - 1]}`;
 }
 
-function singleCopy(name: string): string {
+function singleCopy(name: string, metricLabel = 'your recovery metrics'): string {
   const n = name.trim().toLowerCase() || 'this ingredient';
-  return `Eating ${n} seems to be having a negative effect on your HRV. To better test this effect, this test will have you completely avoid ${n} for ${ELIMINATION_DAYS} days. After the ${ELIMINATION_DAYS} days are up, eat something with ${withArticle(n)}, wait for that night's sleep recovery metrics to come in, and we'll see what happens and what it means.`;
+  return `Eating ${n} seems to be having a negative effect on ${metricLabel}. To better test this effect, this test will have you completely avoid ${n} for ${ELIMINATION_DAYS} days. After the ${ELIMINATION_DAYS} days are up, eat something with ${withArticle(n)}, wait for that night's sleep recovery metrics to come in, and we'll see what happens and what it means.`;
 }
 
-const MULTI_COPY = `Something you're eating seems to be having a negative effect on your HRV, but we can't narrow it down to just one thing. To better test this effect, this test will have you completely avoid one of the suspect ingredients for ${ELIMINATION_DAYS} days. After the ${ELIMINATION_DAYS} days are up, eat that ingredient again, wait for that night's sleep recovery metrics to come in, and we'll see if that ingredient was causing the effect. The possible ingredients are:`;
+function multiCopy(metricLabel = 'your recovery metrics'): string {
+  return `Something you're eating seems to be having a negative effect on ${metricLabel}, but we can't tell which ingredient — these often appear in the same meals. A ${ELIMINATION_DAYS}-day test of one suspect at a time is how we separate them. After avoidance, reintroduce that one, wait for overnight metrics, and we'll compare. Suspects:`;
+}
+
+function tierLabel(tier?: string): string | null {
+  if (tier === 'strong') return 'Strong · multi-week';
+  if (tier === 'established') return 'Established · 30+ days';
+  if (tier === 'emerging') return 'Emerging · needs more weeks';
+  return null;
+}
+
+/** Actionable tip to strengthen observational confidence before / beside a formal test. */
+function confidenceAdvice(
+  insight: Insight,
+  suspects: InsightSuspect[],
+  focusName: string
+): string {
+  const plural = pluralizeIngredient(focusName);
+  const untested = suspects.filter((s) => !s.tested);
+  const isCluster = suspects.length > 1 && untested.length > 1;
+  const exposed = insight.n_exposed;
+  const control = insight.n_control;
+  const tier = insight.confidence_tier ?? 'emerging';
+  const windowDays = insight.analysis_window_days ?? 14;
+
+  if (isCluster) {
+    const first =
+      (untested[0]?.name ?? suspects[0]?.name ?? focusName).trim().toLowerCase() ||
+      focusName;
+    return `Improve confidence by: Testing one suspect at a time — start by avoiding ${pluralizeIngredient(first)} alone`;
+  }
+
+  if (control < 4 || control < exposed) {
+    return `Improve confidence by: Logging more dinners that do not include ${plural}`;
+  }
+
+  if (exposed < 6 || tier === 'emerging' || windowDays <= 14) {
+    return `Improve confidence by: Eating more ${plural} with dinners`;
+  }
+
+  if (tier === 'established' && (insight.windows_confirmed ?? 1) < 3) {
+    return `Improve confidence by: Keeping ${plural} in some dinners over the next few weeks while we re-check longer windows`;
+  }
+
+  if (untested.some((s) => !s.tested)) {
+    return `Improve confidence by: Running a ${ELIMINATION_DAYS}-day avoidance test for ${focusName}`;
+  }
+
+  return `Improve confidence by: Eating more ${plural} with dinners on separate nights from other suspects`;
+}
 
 function fullyTestedStatusLine(suspects: InsightSuspect[]): {
   text: string;
@@ -147,7 +201,17 @@ export function InsightCard({
   const conf = confidenceAfterTests(insight.hit_rate, suspects);
   const confidencePct = Math.round(conf.displayRate * 100);
   const originalPct = Math.round(conf.originalRate * 100);
-  const deltaPct = Math.abs(insight.mean_hrv_delta_pct).toFixed(0);
+  const signals = parseMetricSignals(insight.metric_signals_json);
+  const primary =
+    signals.find((s) => s.metric_id === insight.primary_metric) ?? signals[0];
+  const primaryDef = metricDefById(insight.primary_metric ?? 'hrv');
+  const metricLabel =
+    primary?.phrase ?? primaryDef?.phrase ?? 'your recovery metrics';
+  const deltaPct = Math.abs(
+    primary?.mean_delta_pct ?? insight.mean_hrv_delta_pct
+  ).toFixed(0);
+  const direction =
+    primary?.direction_copy ?? `about ${deltaPct}% lower`;
 
   const untested = suspects.filter((s) => !s.tested);
   const testedCount = suspects.length - untested.length;
@@ -165,11 +229,26 @@ export function InsightCard({
     .map((s) => s.name.trim().toLowerCase())
     .filter(Boolean);
 
+  const advice = confidenceAdvice(insight, suspects, focusName);
+  const ingredientNames = suspects
+    .map((s) => s.name.trim().toLowerCase())
+    .filter(Boolean)
+    .join(', ');
+
   return (
     <View style={styles.card}>
       <View style={styles.topRow}>
         <View style={styles.topLeft}>
           <Text style={styles.confidenceLabel}>Confidence</Text>
+          {ingredientNames ? (
+            <Text style={styles.ingredientNames}>{ingredientNames}</Text>
+          ) : null}
+          {tierLabel(insight.confidence_tier) ? (
+            <Text style={styles.tierBadge}>
+              {tierLabel(insight.confidence_tier)}
+            </Text>
+          ) : null}
+          <Text style={styles.adviceLine}>{advice}</Text>
           {showPartiallyTested ? (
             <Text style={styles.statusBadgeBlue}>Partially Tested</Text>
           ) : null}
@@ -188,12 +267,14 @@ export function InsightCard({
         <Text style={styles.confidenceValue}>{confidencePct}%</Text>
       </View>
 
+      <View style={styles.statusDivider} />
+
       {!showFullyTested ? (
         useSingleCopy ? (
-          <Text style={styles.copy}>{singleCopy(focusName)}</Text>
+          <Text style={styles.copy}>{singleCopy(focusName, metricLabel)}</Text>
         ) : (
           <>
-            <Text style={styles.copy}>{MULTI_COPY}</Text>
+            <Text style={styles.copy}>{multiCopy(metricLabel)}</Text>
             <View style={styles.suspectList}>
               {suspects.map((s) => {
                 const label = s.name.trim().toLowerCase();
@@ -242,10 +323,39 @@ export function InsightCard({
       {expanded ? (
         <View style={styles.details}>
           <Text style={styles.detailLine}>
-            On {insight.n_exposed} nights after meals containing these ingredients,
-            sleeping HRV was about {deltaPct}% lower than your recent baseline (
+            On {insight.n_exposed} nights after meals containing these ingredients,{' '}
+            {metricLabel} was {direction} than nights without them (
             {originalPct}% of those nights in the original scan).
           </Text>
+          <Text style={styles.detailLine}>
+            Lookback: last ~{insight.analysis_window_days ?? 14} days
+            {insight.windows_confirmed && insight.windows_confirmed > 1
+              ? ` · confirmed in ${insight.windows_confirmed} time windows`
+              : ''}
+            {insight.confidence_tier
+              ? ` · tier: ${insight.confidence_tier}`
+              : ''}
+            .
+          </Text>
+          {isCluster ? (
+            <Text style={styles.detailLine}>
+              We cannot tell which of these co-occurring ingredients is responsible
+              until you test them one at a time.
+            </Text>
+          ) : null}
+          {signals.length > 1 ? (
+            <Text style={styles.detailLine}>
+              Other metrics that also moved adversely:{' '}
+              {signals
+                .filter((s) => s.metric_id !== primary?.metric_id)
+                .map((s) => {
+                  const d = metricDefById(s.metric_id);
+                  return `${d?.shortLabel ?? s.label} (${s.direction_copy})`;
+                })
+                .join('; ')}
+              .
+            </Text>
+          ) : null}
           {(showPartiallyTested || showFullyTested) && conf.updated ? (
             <Text style={styles.detailLine}>
               Confidence was updated after your test
@@ -272,7 +382,8 @@ export function InsightCard({
             {insight.n_control}
           </Text>
           <Text style={styles.detailLine}>
-            Mean HRV change vs baseline (original scan): −{deltaPct}%
+            Primary signal: {primaryDef?.label ?? insight.primary_metric} (
+            {direction})
           </Text>
           <Text style={styles.detailNote}>
             This is a statistical pattern in your logs — not a medical diagnosis.
@@ -303,11 +414,11 @@ export function InsightCard({
 
 const styles = StyleSheet.create({
   card: {
-    backgroundColor: '#fff',
+    backgroundColor: Palette.surface,
     borderRadius: 12,
     padding: 14,
     borderWidth: 1,
-    borderColor: '#E5E7EB',
+    borderColor: Palette.border,
     marginBottom: 12,
   },
   topRow: {
@@ -320,41 +431,70 @@ const styles = StyleSheet.create({
   confidenceLabel: {
     fontSize: 12,
     fontWeight: '700',
-    color: '#6B7280',
+    color: Palette.neutral,
     textTransform: 'uppercase',
     letterSpacing: 0.4,
+  },
+  ingredientNames: {
+    marginTop: 4,
+    fontSize: 16,
+    fontWeight: '700',
+    color: Palette.ink,
+    lineHeight: 22,
+    textTransform: 'capitalize',
+  },
+  tierBadge: {
+    marginTop: 4,
+    fontSize: 12,
+    fontWeight: '600',
+    color: Palette.tertiary,
+    lineHeight: 18,
+  },
+  adviceLine: {
+    marginTop: 6,
+    fontSize: 13,
+    lineHeight: 18,
+    color: Palette.ink,
+  },
+  statusDivider: {
+    alignSelf: 'center',
+    width: '80%',
+    height: StyleSheet.hairlineWidth,
+    backgroundColor: Palette.border,
+    marginTop: 2,
+    marginBottom: 12,
   },
   statusBadgeBlue: {
     marginTop: 4,
     fontSize: 13,
     fontWeight: '700',
-    color: '#2563EB',
+    color: Palette.tertiary,
     lineHeight: 18,
   },
   statusBadgeRed: {
     marginTop: 4,
     fontSize: 13,
     fontWeight: '700',
-    color: '#DC2626',
+    color: Palette.error,
     lineHeight: 18,
   },
   statusBadgeGreen: {
     marginTop: 4,
     fontSize: 13,
     fontWeight: '700',
-    color: '#059669',
+    color: Palette.primary,
     lineHeight: 18,
   },
   confidenceValue: {
     fontSize: 18,
     fontWeight: '800',
-    color: '#1D4ED8',
+    color: Palette.tertiary,
   },
-  copy: { color: '#111827', lineHeight: 22, fontSize: 15 },
+  copy: { color: Palette.ink, lineHeight: 22, fontSize: 15 },
   suspectList: { marginTop: 10, gap: 4 },
-  suspectItem: { color: '#111827', fontSize: 15, lineHeight: 22 },
+  suspectItem: { color: Palette.ink, fontSize: 15, lineHeight: 22 },
   suspectStruck: {
-    color: '#9CA3AF',
+    color: Palette.neutral,
     textDecorationLine: 'line-through',
   },
   tellMore: {
@@ -364,32 +504,32 @@ const styles = StyleSheet.create({
     paddingVertical: 4,
   },
   tellMoreText: {
-    color: '#2563EB',
+    color: Palette.tertiary,
     fontWeight: '700',
     fontSize: 14,
   },
   chevron: {
-    color: '#2563EB',
+    color: Palette.tertiary,
     marginLeft: 6,
     fontSize: 12,
     fontWeight: '700',
   },
   details: {
     marginTop: 8,
-    backgroundColor: '#F9FAFB',
+    backgroundColor: Palette.canvas,
     borderRadius: 10,
     borderWidth: 1,
-    borderColor: '#E5E7EB',
+    borderColor: Palette.border,
     padding: 12,
     gap: 8,
   },
   detailLine: {
-    color: '#374151',
+    color: Palette.ink,
     fontSize: 13,
     lineHeight: 19,
   },
   detailNote: {
-    color: '#6B7280',
+    color: Palette.neutral,
     fontSize: 12,
     lineHeight: 17,
     fontStyle: 'italic',
@@ -397,15 +537,15 @@ const styles = StyleSheet.create({
   },
   btn: {
     marginTop: 10,
-    backgroundColor: '#111827',
+    backgroundColor: Palette.primary,
     borderRadius: 10,
     paddingVertical: 12,
     paddingHorizontal: 12,
     alignItems: 'center',
   },
   btnDisabled: {
-    backgroundColor: '#E5E7EB',
+    backgroundColor: Palette.border,
   },
-  btnText: { color: '#fff', fontWeight: '700', textAlign: 'center' },
-  btnTextDisabled: { color: '#9CA3AF' },
+  btnText: { color: Palette.white, fontWeight: '700', textAlign: 'center' },
+  btnTextDisabled: { color: Palette.neutral },
 });

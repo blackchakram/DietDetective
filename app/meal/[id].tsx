@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react';
 import { ActivityIndicator, Image, ScrollView, StyleSheet, Text, View } from 'react-native';
 
 import { IngredientList } from '@/components/IngredientList';
+import { Palette } from '@/constants/Colors';
 import { getMeal, getMealIngredients } from '@/src/lib/db/queries';
 import type { MealIngredientRow, MealLog } from '@/src/lib/types';
 
@@ -75,7 +76,7 @@ const styles = StyleSheet.create({
   content: { padding: 16, paddingBottom: 40 },
   photo: { width: '100%', height: 220, borderRadius: 12, marginBottom: 12 },
   h1: { fontSize: 22, fontWeight: '800' },
-  meta: { color: '#6B7280', marginTop: 4 },
+  meta: { color: Palette.neutral, marginTop: 4 },
   section: { marginTop: 16, marginBottom: 8, fontWeight: '700', fontSize: 16 },
-  raw: { fontFamily: 'monospace', fontSize: 11, color: '#4B5563' },
+  raw: { fontFamily: 'monospace', fontSize: 11, color: Palette.ink },
 });

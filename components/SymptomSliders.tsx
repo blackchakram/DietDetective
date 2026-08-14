@@ -1,5 +1,7 @@
 import { StyleSheet, Text, View } from 'react-native';
 
+import { Palette } from '@/constants/Colors';
+
 type Props = {
   values: {
     fluid_bloating: number;
@@ -64,14 +66,14 @@ export function SymptomSliders({ values, onChange }: Props) {
 const styles = StyleSheet.create({
   wrap: { gap: 12 },
   card: {
-    backgroundColor: '#fff',
+    backgroundColor: Palette.surface,
     borderRadius: 12,
     padding: 14,
     borderWidth: 1,
-    borderColor: '#E5E7EB',
+    borderColor: Palette.border,
   },
-  title: { fontSize: 16, fontWeight: '700', color: '#111827' },
-  hint: { fontSize: 13, color: '#6B7280', marginTop: 4, marginBottom: 10 },
+  title: { fontSize: 16, fontWeight: '700', color: Palette.ink },
+  hint: { fontSize: 13, color: Palette.neutral, marginTop: 4, marginBottom: 10 },
   row: { flexDirection: 'row', gap: 8 },
   chip: {
     width: 40,
@@ -81,10 +83,10 @@ const styles = StyleSheet.create({
     textAlignVertical: 'center',
     overflow: 'hidden',
     lineHeight: 40,
-    backgroundColor: '#F3F4F6',
-    color: '#374151',
+    backgroundColor: Palette.canvas,
+    color: Palette.ink,
     fontWeight: '600',
   },
-  chipActive: { backgroundColor: '#2563EB', color: '#fff' },
-  scale: { marginTop: 8, fontSize: 12, color: '#9CA3AF' },
+  chipActive: { backgroundColor: Palette.primary, color: Palette.white },
+  scale: { marginTop: 8, fontSize: 12, color: Palette.neutral },
 });

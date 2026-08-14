@@ -15,6 +15,7 @@ import {
 
 import { IngredientList } from '@/components/IngredientList';
 import { PrimaryButton } from '@/components/PrimaryButton';
+import { Palette } from '@/constants/Colors';
 import { isDemoMode, mockParseMeal } from '@/src/lib/demo';
 import { saveMealLog } from '@/src/lib/db/queries';
 import { parseMealPhoto } from '@/src/lib/gemini/parseMeal';
@@ -135,7 +136,7 @@ export default function CaptureScreen() {
           <PrimaryButton
             label="Cancel"
             onPress={() => setShowCamera(false)}
-            style={{ backgroundColor: '#6B7280' }}
+            style={{ backgroundColor: Palette.neutral }}
           />
         </View>
       </View>
@@ -181,7 +182,7 @@ export default function CaptureScreen() {
       <PrimaryButton
         label="Pick from gallery"
         onPress={pickPhoto}
-        style={{ backgroundColor: '#111827' }}
+        style={{ backgroundColor: Palette.primary }}
       />
 
       {photoUri && !photoUri.startsWith('demo://') ? (
@@ -235,34 +236,34 @@ export default function CaptureScreen() {
 
 const styles = StyleSheet.create({
   center: { flex: 1, alignItems: 'center', justifyContent: 'center', padding: 20 },
-  msg: { marginBottom: 16, textAlign: 'center', color: '#374151' },
-  content: { padding: 20, paddingBottom: 48, backgroundColor: '#F3F4F6', flexGrow: 1 },
-  h1: { fontSize: 24, fontWeight: '800', color: '#111827' },
-  sub: { color: '#6B7280', marginBottom: 12 },
+  msg: { marginBottom: 16, textAlign: 'center', color: Palette.ink },
+  content: { padding: 20, paddingBottom: 48, backgroundColor: Palette.canvas, flexGrow: 1 },
+  h1: { fontSize: 24, fontWeight: '800', color: Palette.ink },
+  sub: { color: Palette.neutral, marginBottom: 12 },
   kindRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginBottom: 16 },
   kindChip: {
     borderRadius: 999,
     paddingHorizontal: 12,
     paddingVertical: 8,
-    backgroundColor: '#E5E7EB',
+    backgroundColor: Palette.border,
   },
-  kindActive: { backgroundColor: '#2563EB' },
-  kindText: { color: '#374151', fontWeight: '600', fontSize: 13 },
-  kindTextActive: { color: '#fff' },
+  kindActive: { backgroundColor: Palette.primary },
+  kindText: { color: Palette.ink, fontWeight: '600', fontSize: 13 },
+  kindTextActive: { color: Palette.white },
   preview: {
     width: '100%',
     height: 220,
     borderRadius: 12,
     marginTop: 16,
-    backgroundColor: '#ddd',
+    backgroundColor: Palette.border,
   },
   busy: { alignItems: 'center', marginTop: 20 },
   section: { fontSize: 18, fontWeight: '700', marginBottom: 4 },
-  meta: { color: '#6B7280', marginBottom: 10 },
+  meta: { color: Palette.neutral, marginBottom: 10 },
   raw: {
     marginTop: 16,
     fontSize: 11,
-    color: '#6B7280',
+    color: Palette.neutral,
     fontFamily: 'monospace',
   },
   cameraBar: {

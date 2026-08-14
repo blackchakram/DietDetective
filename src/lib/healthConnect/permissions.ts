@@ -1,11 +1,16 @@
 import { Platform } from 'react-native';
 
+/** Request broadly; correlate only metrics that actually sync for this device. */
 export const HEALTH_RECORD_TYPES = [
   'HeartRateVariabilityRmssd',
   'RestingHeartRate',
   'SleepSession',
   'HeartRate',
   'SkinTemperature',
+  'OxygenSaturation',
+  'RespiratoryRate',
+  'Steps',
+  'ExerciseSession',
 ] as const;
 
 export type HealthRecordType = (typeof HEALTH_RECORD_TYPES)[number];

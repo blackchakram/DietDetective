@@ -68,17 +68,19 @@ npx expo start --dev-client
 
 | Days | Behavior |
 |------|----------|
-| 1–7 | Calibration — baseline HRV/RHR only, no ingredient alerts |
-| 8–14 | Soft insights (“Early signal…”) |
-| 14+ | Active correlations; offer 7-day elimination + day-8 challenge |
+| 1–7 | Calibration — baseline only, no ingredient alerts |
+| 8–14 | Soft insights (“Early signal…”) with tightened gates |
+| 14+ | Active correlations; re-scored on 14/30/60/90-day windows; offer elimination tests |
+
+Each “Find correlations” run rebuilds findings from scratch: longer lookbacks can raise confidence, surface slower patterns, or drop short-lived false alarms that don’t hold over 30+ days.
 
 ## Project layout
 
-- `app/` — Expo Router screens (onboarding, capture, meals, health, insights, experiments)
-- `src/lib/gemini/` — meal photo → structured ingredient JSON
-- `src/lib/healthConnect/` — permissions + nightly sync
+- `app/` — Expo Router screens (onboarding, capture, meals, health, correlations, experiments)
+- `src/lib/gemini/` — meal photo → structured ingredient JSON (not used for correlation math)
+- `src/lib/healthConnect/` — permissions + nightly sync (HRV, RHR, sleep stages, SpO₂, respiratory rate, skin temp, steps/exercise confounders)
 - `src/lib/db/` — SQLite schema + queries
-- `src/lib/correlation/` — late-meal confounder, hit-rate, co-occurrence
+- `src/lib/correlation/` — deterministic multi-metric hit-rate engine + co-occurrence (local; not Gemini)
 - `src/lib/experiments/` — elimination / reintroduction loop
 - `src/lib/copy/` — legal insight templates
 

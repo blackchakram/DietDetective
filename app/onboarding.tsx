@@ -15,6 +15,7 @@ import {
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { PrimaryButton } from '@/components/PrimaryButton';
+import { Palette } from '@/constants/Colors';
 import { useAppReady } from '@/src/lib/AppReadyContext';
 import { isDemoMode } from '@/src/lib/demo';
 import {
@@ -217,7 +218,7 @@ export default function OnboardingScreen() {
               style={styles.input}
               multiline
               placeholder="e.g. I take an antihistamine most nights…"
-              placeholderTextColor="#9CA3AF"
+              placeholderTextColor={Palette.neutral}
               value={otherNotes}
               onChangeText={setOtherNotes}
               textAlignVertical="top"
@@ -286,7 +287,7 @@ export default function OnboardingScreen() {
 }
 
 const styles = StyleSheet.create({
-  safe: { flex: 1, backgroundColor: '#F7F5F2' },
+  safe: { flex: 1, backgroundColor: Palette.canvas },
   topBar: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -295,14 +296,14 @@ const styles = StyleSheet.create({
     paddingTop: 8,
     paddingBottom: 4,
   },
-  stepLabel: { color: '#9CA3AF', fontWeight: '600', fontSize: 13 },
-  skip: { color: '#2563EB', fontWeight: '700', fontSize: 15 },
+  stepLabel: { color: Palette.neutral, fontWeight: '600', fontSize: 13 },
+  skip: { color: Palette.tertiary, fontWeight: '700', fontSize: 15 },
   content: { paddingHorizontal: 20, paddingBottom: 24, flexGrow: 1 },
   step: { flexGrow: 1 },
   h1: {
     fontSize: 28,
     fontWeight: '800',
-    color: '#1F2937',
+    color: Palette.ink,
     marginTop: 8,
     marginBottom: 16,
     letterSpacing: -0.3,
@@ -311,75 +312,75 @@ const styles = StyleSheet.create({
     width: '100%',
     height: 220,
     borderRadius: 16,
-    backgroundColor: '#E5E7EB',
+    backgroundColor: Palette.border,
     marginBottom: 16,
   },
   body: {
     fontSize: 17,
     lineHeight: 26,
-    color: '#4B5563',
+    color: Palette.ink,
     marginBottom: 16,
   },
-  hint: { marginTop: 12, color: '#6B7280', fontSize: 13, lineHeight: 18 },
+  hint: { marginTop: 12, color: Palette.neutral, fontSize: 13, lineHeight: 18 },
   chipWrap: { gap: 10 },
   chip: {
     borderWidth: 1,
-    borderColor: '#D1D5DB',
-    backgroundColor: '#fff',
+    borderColor: Palette.border,
+    backgroundColor: Palette.surface,
     borderRadius: 12,
     paddingVertical: 14,
     paddingHorizontal: 14,
   },
-  chipActive: { borderColor: '#2563EB', backgroundColor: '#EFF6FF' },
-  chipText: { color: '#374151', fontSize: 15, fontWeight: '600' },
-  chipTextActive: { color: '#1D4ED8' },
+  chipActive: { borderColor: Palette.tertiary, backgroundColor: Palette.tertiarySoft },
+  chipText: { color: Palette.ink, fontSize: 15, fontWeight: '600' },
+  chipTextActive: { color: Palette.tertiary },
   input: {
     minHeight: 140,
     borderWidth: 1,
-    borderColor: '#D1D5DB',
+    borderColor: Palette.border,
     borderRadius: 12,
     padding: 14,
-    backgroundColor: '#fff',
+    backgroundColor: Palette.surface,
     fontSize: 16,
-    color: '#111827',
+    color: Palette.ink,
   },
   legalBox: {
-    backgroundColor: '#FFF7ED',
-    borderColor: '#FDBA74',
+    backgroundColor: Palette.primarySoft,
+    borderColor: Palette.secondary,
     borderWidth: 1,
     borderRadius: 12,
     padding: 16,
     marginBottom: 16,
   },
-  legal: { color: '#9A3412', fontSize: 15, lineHeight: 23 },
+  legal: { color: Palette.secondary, fontSize: 15, lineHeight: 23 },
   checkRow: { flexDirection: 'row', alignItems: 'flex-start', gap: 12 },
   checkbox: {
     width: 24,
     height: 24,
     borderRadius: 6,
     borderWidth: 2,
-    borderColor: '#9CA3AF',
+    borderColor: Palette.neutral,
     alignItems: 'center',
     justifyContent: 'center',
     marginTop: 2,
   },
-  checkboxOn: { backgroundColor: '#2563EB', borderColor: '#2563EB' },
-  checkMark: { color: '#fff', fontWeight: '800', fontSize: 14 },
-  checkLabel: { flex: 1, color: '#374151', fontSize: 15, lineHeight: 22 },
+  checkboxOn: { backgroundColor: Palette.primary, borderColor: Palette.primary },
+  checkMark: { color: Palette.white, fontWeight: '800', fontSize: 14 },
+  checkLabel: { flex: 1, color: Palette.ink, fontSize: 15, lineHeight: 22 },
   footer: {
     flexDirection: 'row',
     alignItems: 'center',
     paddingHorizontal: 20,
     paddingVertical: 14,
     borderTopWidth: 1,
-    borderTopColor: '#E5E7EB',
-    backgroundColor: '#F7F5F2',
+    borderTopColor: Palette.border,
+    backgroundColor: Palette.canvas,
   },
   backBtn: {
     paddingVertical: 14,
     paddingHorizontal: 16,
     minWidth: 88,
   },
-  backText: { color: '#4B5563', fontWeight: '700', fontSize: 16 },
+  backText: { color: Palette.ink, fontWeight: '700', fontSize: 16 },
   nextBtn: { minWidth: 140 },
 });

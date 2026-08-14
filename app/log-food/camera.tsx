@@ -13,6 +13,7 @@ import {
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { PrimaryButton } from '@/components/PrimaryButton';
+import { Palette } from '@/constants/Colors';
 import { isDemoMode, mockParseMeal } from '@/src/lib/demo';
 import { draftFromParse, setFoodLogDraft } from '@/src/lib/foodLogDraft';
 import { parseMealPhoto } from '@/src/lib/gemini/parseMeal';
@@ -115,7 +116,7 @@ export default function LogFoodCameraScreen() {
           <PrimaryButton
             label="Pick from gallery"
             onPress={pickPhoto}
-            style={{ backgroundColor: '#111827' }}
+            style={{ backgroundColor: Palette.primary }}
           />
           <View style={{ height: 10 }} />
           <Pressable onPress={() => router.back()}>
@@ -132,7 +133,7 @@ export default function LogFoodCameraScreen() {
         <CameraView ref={cameraRef} style={{ flex: 1 }} facing="back" />
       ) : (
         <View style={[styles.center, { flex: 1 }]}>
-          <Text style={{ color: '#fff', marginBottom: 12 }}>
+          <Text style={{ color: Palette.white, marginBottom: 12 }}>
             Demo mode — use gallery or sample parse
           </Text>
         </View>
@@ -142,7 +143,7 @@ export default function LogFoodCameraScreen() {
           {isBox ? 'Photograph the front of the box' : 'Photograph the ingredient label'}
         </Text>
         {busy ? (
-          <ActivityIndicator color="#fff" style={{ marginVertical: 12 }} />
+          <ActivityIndicator color={Palette.white} style={{ marginVertical: 12 }} />
         ) : (
           <>
             {permission.granted ? (
@@ -152,7 +153,7 @@ export default function LogFoodCameraScreen() {
             <PrimaryButton
               label="Pick from gallery"
               onPress={pickPhoto}
-              style={{ backgroundColor: '#374151' }}
+              style={{ backgroundColor: Palette.ink }}
             />
             {demo ? (
               <>
@@ -160,7 +161,7 @@ export default function LogFoodCameraScreen() {
                 <PrimaryButton
                   label="Use demo sample"
                   onPress={() => finishWithUri(null)}
-                  style={{ backgroundColor: '#0F766E' }}
+                  style={{ backgroundColor: Palette.tertiary }}
                 />
               </>
             ) : null}
@@ -175,12 +176,12 @@ export default function LogFoodCameraScreen() {
 }
 
 const styles = StyleSheet.create({
-  safe: { flex: 1, backgroundColor: '#F7F5F2' },
+  safe: { flex: 1, backgroundColor: Palette.canvas },
   center: { flex: 1, alignItems: 'center', justifyContent: 'center' },
   centerPad: { flex: 1, justifyContent: 'center', padding: 24 },
-  msg: { textAlign: 'center', color: '#374151', marginBottom: 16, lineHeight: 22 },
-  link: { color: '#2563EB', fontWeight: '700', textAlign: 'center', marginTop: 8 },
-  linkLight: { color: '#E5E7EB', fontWeight: '700', textAlign: 'center' },
+  msg: { textAlign: 'center', color: Palette.ink, marginBottom: 16, lineHeight: 22 },
+  link: { color: Palette.tertiary, fontWeight: '700', textAlign: 'center', marginTop: 8 },
+  linkLight: { color: Palette.border, fontWeight: '700', textAlign: 'center' },
   overlay: {
     position: 'absolute',
     left: 0,
@@ -190,7 +191,7 @@ const styles = StyleSheet.create({
     backgroundColor: 'rgba(0,0,0,0.55)',
   },
   overlayTitle: {
-    color: '#fff',
+    color: Palette.white,
     fontWeight: '700',
     fontSize: 16,
     marginBottom: 12,

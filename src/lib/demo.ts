@@ -98,8 +98,10 @@ export async function seedDemoDataIfNeeded(): Promise<void> {
 
     await db.runAsync(
       `INSERT INTO biometric_daily_summaries
-       (id, user_id, sleep_date, sleep_start, sleep_end, hrv_rmssd_ms, rhr_bpm, skin_temp_delta_c, sleep_restlessness_score, source, qc_flag)
-       VALUES (?, ?, ?, ?, ?, ?, ?, NULL, 0.18, 'demo', NULL)`,
+       (id, user_id, sleep_date, sleep_start, sleep_end, hrv_rmssd_ms, rhr_bpm, skin_temp_delta_c, sleep_restlessness_score,
+        spo2_avg_pct, respiratory_rate_avg, deep_sleep_fraction, sleep_efficiency, sleep_duration_hours,
+        steps_day, exercise_minutes, source, qc_flag)
+       VALUES (?, ?, ?, ?, ?, ?, ?, NULL, ?, ?, ?, 0.16, 0.86, 7.4, 7000, 15, 'demo', NULL)`,
       [
         newId(),
         user.id,
@@ -108,20 +110,65 @@ export async function seedDemoDataIfNeeded(): Promise<void> {
         sleepEnd.toISOString(),
         hrv,
         58 + i,
+        0.12 + i * 0.02,
+        96 - (i % 3) * 0.5,
+        14 + i * 0.3,
       ]
     );
   }
 
+  const tomatoSignals = JSON.stringify([
+    {
+      metric_id: 'hrv',
+      label: 'Heart rate variability (HRV)',
+      phrase: 'sleeping HRV',
+      worse_when: 'lower',
+      hit_rate: 0.82,
+      mean_delta_pct: -16.5,
+      mean_adverse_pct: 16.5,
+      n_exposed: 4,
+      n_with_metric: 4,
+      direction_copy: 'about 17% lower',
+    },
+    {
+      metric_id: 'rhr',
+      label: 'Resting heart rate',
+      phrase: 'resting heart rate',
+      worse_when: 'higher',
+      hit_rate: 0.75,
+      mean_delta_pct: 9.2,
+      mean_adverse_pct: 9.2,
+      n_exposed: 4,
+      n_with_metric: 4,
+      direction_copy: 'about 9% higher',
+    },
+    {
+      metric_id: 'restlessness',
+      label: 'Sleep restlessness',
+      phrase: 'sleep restlessness',
+      worse_when: 'higher',
+      hit_rate: 0.7,
+      mean_delta_pct: 28,
+      mean_adverse_pct: 28,
+      n_exposed: 4,
+      n_with_metric: 4,
+      direction_copy: 'about 28% higher',
+    },
+  ]);
+
   await db.runAsync(
     `INSERT INTO insights
-     (id, user_id, ingredient_id, window_start, window_end, hit_rate, mean_hrv_delta_pct, n_exposed, n_control, collinear_ingredient_ids_json, phase, copy_template_id, created_at)
-     VALUES (?, ?, ?, ?, ?, 0.82, -16.5, 4, 3, ?, 'active', 'active_correlation', ?)`,
+     (id, user_id, ingredient_id, window_start, window_end, hit_rate, mean_hrv_delta_pct,
+      primary_metric, metric_signals_json, analysis_window_days, confidence_tier, windows_confirmed,
+      n_exposed, n_control, collinear_ingredient_ids_json, phase, copy_template_id, created_at)
+     VALUES (?, ?, ?, ?, ?, 0.82, -16.5, 'hrv', ?, 30, 'established', 2, 4, 3, ?, 'active', 'active_correlation', ?)`,
     [
       newId(),
       user.id,
       tomatoId,
       format(subDays(new Date(), 14), 'yyyy-MM-dd'),
       todayDateString(),
+      tomatoSignals,
       JSON.stringify([glutenId, dairyId]),
       new Date().toISOString(),
     ]
@@ -129,14 +176,30 @@ export async function seedDemoDataIfNeeded(): Promise<void> {
 
   await db.runAsync(
     `INSERT INTO insights
-     (id, user_id, ingredient_id, window_start, window_end, hit_rate, mean_hrv_delta_pct, n_exposed, n_control, collinear_ingredient_ids_json, phase, copy_template_id, created_at)
-     VALUES (?, ?, ?, ?, ?, 0.55, -9.0, 3, 4, '[]', 'soft', 'early_signal', ?)`,
+     (id, user_id, ingredient_id, window_start, window_end, hit_rate, mean_hrv_delta_pct,
+      primary_metric, metric_signals_json, analysis_window_days, confidence_tier, windows_confirmed,
+      n_exposed, n_control, collinear_ingredient_ids_json, phase, copy_template_id, created_at)
+     VALUES (?, ?, ?, ?, ?, 0.68, -9.0, 'hrv', ?, 14, 'emerging', 1, 4, 4, '[]', 'soft', 'early_signal', ?)`,
     [
       newId(),
       user.id,
       glutenId,
       format(subDays(new Date(), 14), 'yyyy-MM-dd'),
       todayDateString(),
+      JSON.stringify([
+        {
+          metric_id: 'hrv',
+          label: 'Heart rate variability (HRV)',
+          phrase: 'sleeping HRV',
+          worse_when: 'lower',
+          hit_rate: 0.68,
+          mean_delta_pct: -9,
+          mean_adverse_pct: 9,
+          n_exposed: 4,
+          n_with_metric: 4,
+          direction_copy: 'about 9% lower',
+        },
+      ]),
       new Date().toISOString(),
     ]
   );

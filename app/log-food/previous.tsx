@@ -9,6 +9,7 @@ import {
   View,
 } from 'react-native';
 
+import { Palette } from '@/constants/Colors';
 import {
   getMealIngredients,
   listLoggedIngredients,
@@ -131,7 +132,7 @@ export default function PreviousFoodScreen() {
         placeholder={
           tab === 'photo' ? 'Search previous meals…' : 'Search ingredients…'
         }
-        placeholderTextColor="#9CA3AF"
+        placeholderTextColor={Palette.neutral}
         value={query}
         onChangeText={setQuery}
         autoCapitalize="none"
@@ -180,10 +181,10 @@ export default function PreviousFoodScreen() {
 }
 
 const styles = StyleSheet.create({
-  wrap: { flex: 1, backgroundColor: '#F7F5F2', padding: 16 },
+  wrap: { flex: 1, backgroundColor: Palette.canvas, padding: 16 },
   tabs: {
     flexDirection: 'row',
-    backgroundColor: '#E5E7EB',
+    backgroundColor: Palette.border,
     borderRadius: 12,
     padding: 4,
     marginBottom: 12,
@@ -194,29 +195,29 @@ const styles = StyleSheet.create({
     borderRadius: 10,
     alignItems: 'center',
   },
-  tabActive: { backgroundColor: '#fff' },
-  tabText: { fontSize: 13, fontWeight: '600', color: '#6B7280', textAlign: 'center' },
-  tabTextActive: { color: '#111827' },
+  tabActive: { backgroundColor: Palette.surface },
+  tabText: { fontSize: 13, fontWeight: '600', color: Palette.neutral, textAlign: 'center' },
+  tabTextActive: { color: Palette.ink },
   input: {
-    backgroundColor: '#fff',
+    backgroundColor: Palette.surface,
     borderWidth: 1,
-    borderColor: '#D1D5DB',
+    borderColor: Palette.border,
     borderRadius: 12,
     paddingHorizontal: 14,
     paddingVertical: 12,
     fontSize: 16,
-    color: '#111827',
+    color: Palette.ink,
     marginBottom: 12,
   },
   row: {
-    backgroundColor: '#fff',
+    backgroundColor: Palette.surface,
     borderRadius: 12,
     padding: 14,
     marginBottom: 8,
     borderWidth: 1,
-    borderColor: '#E5E7EB',
+    borderColor: Palette.border,
   },
-  rowTitle: { fontWeight: '700', fontSize: 16, color: '#111827' },
-  rowMeta: { color: '#6B7280', marginTop: 4, fontSize: 13 },
-  empty: { color: '#9CA3AF', textAlign: 'center', marginTop: 32, lineHeight: 20 },
+  rowTitle: { fontWeight: '700', fontSize: 16, color: Palette.ink },
+  rowMeta: { color: Palette.neutral, marginTop: 4, fontSize: 13 },
+  empty: { color: Palette.neutral, textAlign: 'center', marginTop: 32, lineHeight: 20 },
 });

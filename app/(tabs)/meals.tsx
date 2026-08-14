@@ -9,6 +9,7 @@ import {
   View,
 } from 'react-native';
 
+import { Palette } from '@/constants/Colors';
 import { listMeals } from '@/src/lib/db/queries';
 import type { MealLog } from '@/src/lib/types';
 
@@ -76,16 +77,16 @@ export default function MealsScreen() {
 
 const styles = StyleSheet.create({
   center: { flex: 1, alignItems: 'center', justifyContent: 'center' },
-  list: { padding: 16, flexGrow: 1, backgroundColor: '#F3F4F6' },
-  empty: { color: '#6B7280', textAlign: 'center', marginTop: 40 },
+  list: { padding: 16, flexGrow: 1, backgroundColor: Palette.canvas },
+  empty: { color: Palette.neutral, textAlign: 'center', marginTop: 40 },
   card: {
-    backgroundColor: '#fff',
+    backgroundColor: Palette.surface,
     borderRadius: 12,
     padding: 14,
     marginBottom: 10,
     borderWidth: 1,
-    borderColor: '#E5E7EB',
+    borderColor: Palette.border,
   },
-  title: { fontWeight: '700', fontSize: 16, color: '#111827' },
-  meta: { color: '#6B7280', marginTop: 4, fontSize: 13 },
+  title: { fontWeight: '700', fontSize: 16, color: Palette.ink },
+  meta: { color: Palette.neutral, marginTop: 4, fontSize: 13 },
 });

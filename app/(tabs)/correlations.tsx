@@ -13,6 +13,7 @@ import {
 
 import { InsightCard, type InsightSuspect } from '@/components/InsightCard';
 import { PrimaryButton } from '@/components/PrimaryButton';
+import { Palette } from '@/constants/Colors';
 import { CALIBRATION_DAYS, MIN_DAYS_BETWEEN_SCANS } from '@/src/lib/config';
 import { runCorrelationEngine } from '@/src/lib/correlation/engine';
 import { getDb } from '@/src/lib/db';
@@ -25,11 +26,12 @@ import {
   seedTestActiveCorrelation,
 } from '@/src/lib/db/queries';
 import { offerExperiment, startElimination } from '@/src/lib/experiments/loop';
+import { nightHasAnyOutcome } from '@/src/lib/correlation/metrics';
 import type { Insight } from '@/src/lib/types';
 
 type TestMode = 'live' | 'not_enough' | 'enough';
 
-function InsightsHeader({
+function CorrelationsHeader({
   testMode,
   onTestMode,
 }: {
@@ -38,7 +40,7 @@ function InsightsHeader({
 }) {
   return (
     <View style={styles.headerRow}>
-      <Text style={styles.h1}>Insights</Text>
+      <Text style={styles.h1}>Correlations</Text>
       {__DEV__ ? (
         <View style={styles.testRow}>
           <Pressable
@@ -73,7 +75,7 @@ function InsightsHeader({
   );
 }
 
-export default function InsightsScreen() {
+export default function CorrelationsScreen() {
   const router = useRouter();
   const [loading, setLoading] = useState(true);
   const [running, setRunning] = useState(false);
@@ -101,7 +103,7 @@ export default function InsightsScreen() {
   const refresh = useCallback(async () => {
     setLoading(true);
     const rows = await listInsights();
-    const bios = await listBiometrics(60);
+    const bios = await listBiometrics(90);
     const last = await getLastCorrelationRun();
     const active = await getActiveExperiment();
     const past = await listPastExperiments();
@@ -113,7 +115,7 @@ export default function InsightsScreen() {
     for (const i of ings) map[i.id] = i.canonical_name;
     setNameMap(map);
     setInsights(rows);
-    setDaysOfData(bios.filter((b) => b.hrv_rmssd_ms != null).length);
+    setDaysOfData(bios.filter((b) => nightHasAnyOutcome(b)).length);
     setLastScanAt(last?.ran_at ?? null);
     setHasActiveTest(!!active);
 
@@ -257,7 +259,7 @@ export default function InsightsScreen() {
     return (
       <View style={styles.screen}>
         <ScrollView contentContainerStyle={styles.content}>
-          <InsightsHeader testMode={testMode} onTestMode={onTestMode} />
+          <CorrelationsHeader testMode={testMode} onTestMode={onTestMode} />
           <Text style={styles.message}>
             More data needs to be collected before we can explore any connections
             between diet and health. Please continue logging meals and collecting
@@ -273,7 +275,7 @@ export default function InsightsScreen() {
     return (
       <View style={styles.screen}>
         <ScrollView contentContainerStyle={styles.content}>
-          <InsightsHeader testMode={testMode} onTestMode={onTestMode} />
+          <CorrelationsHeader testMode={testMode} onTestMode={onTestMode} />
           <Text style={styles.message}>
             You've collected enough data to see if we can find any connections
             between diet and health! Click below to do a search for connections.
@@ -293,7 +295,7 @@ export default function InsightsScreen() {
   return (
     <View style={styles.screen}>
       <ScrollView contentContainerStyle={styles.content}>
-        <InsightsHeader testMode={testMode} onTestMode={onTestMode} />
+        <CorrelationsHeader testMode={testMode} onTestMode={onTestMode} />
 
         <View style={styles.scanCard}>
           {waitMore > 0 ? (
@@ -345,7 +347,7 @@ export default function InsightsScreen() {
 }
 
 const styles = StyleSheet.create({
-  screen: { flex: 1, backgroundColor: '#F3F4F6' },
+  screen: { flex: 1, backgroundColor: Palette.canvas },
   center: { flex: 1, alignItems: 'center', justifyContent: 'center' },
   content: { padding: 16, paddingBottom: 32, flexGrow: 1 },
   headerRow: {
@@ -355,48 +357,48 @@ const styles = StyleSheet.create({
     gap: 8,
     marginBottom: 12,
   },
-  h1: { fontSize: 24, fontWeight: '800', color: '#111827', flexShrink: 0 },
+  h1: { fontSize: 24, fontWeight: '800', color: Palette.ink, flexShrink: 0 },
   testRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 6, justifyContent: 'flex-end', flex: 1 },
   testChip: {
     borderRadius: 999,
     borderWidth: 1,
-    borderColor: '#D1D5DB',
-    backgroundColor: '#fff',
+    borderColor: Palette.border,
+    backgroundColor: Palette.surface,
     paddingHorizontal: 8,
     paddingVertical: 4,
   },
-  testChipOn: { backgroundColor: '#111827', borderColor: '#111827' },
-  testChipText: { fontSize: 10, fontWeight: '700', color: '#6B7280' },
-  testChipTextOn: { color: '#fff' },
-  message: { color: '#374151', fontSize: 16, lineHeight: 24 },
+  testChipOn: { backgroundColor: Palette.primary, borderColor: Palette.primary },
+  testChipText: { fontSize: 10, fontWeight: '700', color: Palette.neutral },
+  testChipTextOn: { color: Palette.white },
+  message: { color: Palette.ink, fontSize: 16, lineHeight: 24 },
   scanCard: {
-    backgroundColor: '#fff',
+    backgroundColor: Palette.surface,
     borderRadius: 14,
     borderWidth: 1,
-    borderColor: '#E5E7EB',
+    borderColor: Palette.border,
     padding: 14,
     marginBottom: 20,
   },
   section: {
     fontSize: 13,
     fontWeight: '700',
-    color: '#6B7280',
+    color: Palette.neutral,
     textTransform: 'uppercase',
     letterSpacing: 0.4,
     marginBottom: 10,
   },
   oneTestNote: {
-    color: '#92400E',
+    color: Palette.secondary,
     fontSize: 14,
     lineHeight: 20,
     marginBottom: 12,
     marginTop: -4,
   },
-  empty: { color: '#6B7280', lineHeight: 20 },
+  empty: { color: Palette.neutral, lineHeight: 20 },
   footer: {
     padding: 16,
     borderTopWidth: 1,
-    borderTopColor: '#E5E7EB',
-    backgroundColor: '#F3F4F6',
+    borderTopColor: Palette.border,
+    backgroundColor: Palette.canvas,
   },
 });

@@ -417,7 +417,7 @@ export async function finishTest(experimentId: string): Promise<void> {
   });
 
   // If the rescan dropped the finding entirely and the test cleared the effect,
-  // persist a low post hit rate so Insights confidence updates.
+  // persist a low post hit rate so Correlations confidence updates.
   let postHitRate = match?.hit_rate ?? null;
   if (postHitRate == null && view.negativeEffect === false) {
     postHitRate = Math.min(originalHitRate ?? 0.2, 0.2);

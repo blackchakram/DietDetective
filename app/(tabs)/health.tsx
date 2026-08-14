@@ -1,161 +1,177 @@
-import { useState } from 'react';
+import { useFocusEffect } from 'expo-router';
+import { useCallback, useState } from 'react';
 import {
   ActivityIndicator,
   Alert,
-  Platform,
+  Pressable,
   ScrollView,
   StyleSheet,
   Text,
+  TextInput,
   View,
 } from 'react-native';
 
 import { PrimaryButton } from '@/components/PrimaryButton';
-import { runCorrelationEngine } from '@/src/lib/correlation/engine';
-import { listBiometrics } from '@/src/lib/db/queries';
-import {
-  getGrantedHealthPermissions,
-  requestHealthPermissions,
-  syncHealthConnect,
-} from '@/src/lib/healthConnect';
-import type { BiometricDailySummary } from '@/src/lib/types';
+import { Palette } from '@/constants/Colors';
+import { getUser, updateUserHealthProfile } from '@/src/lib/db';
+import { GUT_CONDITION_OPTIONS } from '@/src/lib/types';
 
 export default function SettingsScreen() {
-  const [busy, setBusy] = useState(false);
-  const [granted, setGranted] = useState<string[]>([]);
-  const [warnings, setWarnings] = useState<string[]>([]);
-  const [nights, setNights] = useState<BiometricDailySummary[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [saving, setSaving] = useState(false);
+  const [userId, setUserId] = useState<string | null>(null);
+  const [conditions, setConditions] = useState<string[]>([]);
+  const [otherNotes, setOtherNotes] = useState('');
 
-  const refreshLocal = async () => {
-    setNights(await listBiometrics(7));
-    setGranted(await getGrantedHealthPermissions());
+  const refresh = useCallback(async () => {
+    setLoading(true);
+    const user = await getUser();
+    if (user) {
+      setUserId(user.id);
+      try {
+        const parsed = JSON.parse(user.gut_conditions_json || '[]') as string[];
+        setConditions(Array.isArray(parsed) ? parsed : []);
+      } catch {
+        setConditions([]);
+      }
+      setOtherNotes(user.other_health_notes ?? '');
+    }
+    setLoading(false);
+  }, []);
+
+  useFocusEffect(
+    useCallback(() => {
+      refresh();
+    }, [refresh])
+  );
+
+  const toggleCondition = (id: string) => {
+    setConditions((prev) => {
+      if (id === 'none') return prev.includes('none') ? [] : ['none'];
+      const withoutNone = prev.filter((c) => c !== 'none');
+      return withoutNone.includes(id)
+        ? withoutNone.filter((c) => c !== id)
+        : [...withoutNone, id];
+    });
   };
 
-  const request = async () => {
-    if (Platform.OS !== 'android') {
-      Alert.alert('Android only', 'Health Connect requires a physical Android device.');
-      return;
-    }
-    setBusy(true);
+  const save = async () => {
+    if (!userId) return;
+    setSaving(true);
     try {
-      const g = await requestHealthPermissions();
-      setGranted(g);
-      Alert.alert('Permissions', g.length ? g.join('\n') : 'No permissions granted');
+      const cleaned = conditions.includes('none')
+        ? []
+        : conditions.filter((c) => c !== 'none');
+      await updateUserHealthProfile(userId, {
+        gutConditions: cleaned,
+        otherHealthNotes: otherNotes.trim() || null,
+      });
+      Alert.alert('Saved', 'Your health details were updated.');
+      await refresh();
     } catch (e) {
-      Alert.alert('Permission error', String(e));
+      Alert.alert('Could not save', String(e));
     } finally {
-      setBusy(false);
+      setSaving(false);
     }
   };
 
-  const sync = async () => {
-    setBusy(true);
-    try {
-      const result = await syncHealthConnect(14);
-      setWarnings(result.warnings);
-      await refreshLocal();
-      await runCorrelationEngine();
-      Alert.alert(
-        'Sync complete',
-        `${result.nightsUpserted} nights, ${result.mealsJoined} meals joined.`
-      );
-    } catch (e) {
-      Alert.alert('Sync failed', String(e));
-    } finally {
-      setBusy(false);
-    }
-  };
+  if (loading) {
+    return (
+      <View style={styles.center}>
+        <ActivityIndicator />
+      </View>
+    );
+  }
 
   return (
     <ScrollView contentContainerStyle={styles.content}>
       <Text style={styles.h1}>Settings</Text>
       <Text style={styles.sub}>
-        Pair Galaxy Watch → Samsung Health → Health Connect, then grant read access.
-        Foreground sync only for this PoC.
+        Update the health context Diet Detective uses when looking at meal and
+        recovery patterns. Connect or refresh your health app from the home screen.
       </Text>
 
-      {Platform.OS !== 'android' ? (
-        <Text style={styles.warn}>
-          This build is not Android — Health Connect APIs are unavailable here.
-        </Text>
-      ) : null}
+      <Text style={styles.section}>Gut / GI conditions</Text>
+      <Text style={styles.hint}>
+        Select any that apply. This helps interpretation — it is not a diagnosis.
+      </Text>
+      <View style={styles.chipWrap}>
+        {GUT_CONDITION_OPTIONS.map((opt) => {
+          const on = conditions.includes(opt.id);
+          return (
+            <Pressable
+              key={opt.id}
+              style={[styles.chip, on && styles.chipOn]}
+              onPress={() => toggleCondition(opt.id)}
+            >
+              <Text style={[styles.chipText, on && styles.chipTextOn]}>
+                {opt.label}
+              </Text>
+            </Pressable>
+          );
+        })}
+      </View>
+
+      <Text style={styles.section}>Other health notes</Text>
+      <Text style={styles.hint}>
+        Optional context (medications, recent diet changes, anything useful).
+      </Text>
+      <TextInput
+        style={styles.notes}
+        value={otherNotes}
+        onChangeText={setOtherNotes}
+        placeholder="Add notes…"
+        placeholderTextColor={Palette.neutral}
+        multiline
+        textAlignVertical="top"
+      />
 
       <PrimaryButton
-        label="Request Health Connect permissions"
-        onPress={request}
-        disabled={busy}
+        label={saving ? 'Saving…' : 'Save health details'}
+        onPress={save}
+        disabled={saving}
+        style={{ marginTop: 16 }}
       />
-      <View style={{ height: 10 }} />
-      <PrimaryButton
-        label={busy ? 'Working…' : 'Sync last 14 nights'}
-        onPress={sync}
-        disabled={busy}
-        style={{ backgroundColor: '#111827' }}
-      />
-      <View style={{ height: 10 }} />
-      <PrimaryButton
-        label="Refresh local summaries"
-        onPress={refreshLocal}
-        style={{ backgroundColor: '#4B5563' }}
-      />
-
-      {busy ? <ActivityIndicator style={{ marginTop: 16 }} /> : null}
-
-      {granted.length ? (
-        <View style={styles.card}>
-          <Text style={styles.cardTitle}>Granted</Text>
-          <Text style={styles.mono}>{granted.join('\n')}</Text>
-        </View>
-      ) : null}
-
-      {warnings.length ? (
-        <View style={styles.card}>
-          <Text style={styles.cardTitle}>Warnings</Text>
-          {warnings.map((w) => (
-            <Text key={w} style={styles.warn}>
-              • {w}
-            </Text>
-          ))}
-        </View>
-      ) : null}
-
-      <Text style={styles.section}>Last 7 sleep nights</Text>
-      {!nights.length ? (
-        <Text style={styles.sub}>No biometric rows yet.</Text>
-      ) : (
-        nights.map((n) => (
-          <View key={n.id} style={styles.card}>
-            <Text style={styles.cardTitle}>{n.sleep_date}</Text>
-            <Text>
-              HRV: {n.hrv_rmssd_ms?.toFixed(1) ?? '—'} ms · RHR:{' '}
-              {n.rhr_bpm?.toFixed(0) ?? '—'} bpm
-            </Text>
-            <Text style={styles.meta}>
-              Restlessness: {n.sleep_restlessness_score?.toFixed(2) ?? '—'} · Skin Δ:{' '}
-              {n.skin_temp_delta_c?.toFixed(2) ?? '—'}°C
-            </Text>
-            {n.qc_flag ? <Text style={styles.warn}>QC: {n.qc_flag}</Text> : null}
-          </View>
-        ))
-      )}
     </ScrollView>
   );
 }
 
 const styles = StyleSheet.create({
-  content: { padding: 16, paddingBottom: 48, backgroundColor: '#F3F4F6', flexGrow: 1 },
-  h1: { fontSize: 24, fontWeight: '800' },
-  sub: { color: '#6B7280', marginVertical: 8, lineHeight: 20 },
-  section: { marginTop: 20, fontSize: 18, fontWeight: '700', marginBottom: 8 },
-  card: {
-    backgroundColor: '#fff',
-    borderRadius: 12,
-    padding: 12,
-    marginBottom: 10,
-    borderWidth: 1,
-    borderColor: '#E5E7EB',
+  center: { flex: 1, alignItems: 'center', justifyContent: 'center' },
+  content: { padding: 16, paddingBottom: 48, backgroundColor: Palette.canvas, flexGrow: 1 },
+  h1: { fontSize: 24, fontWeight: '800', color: Palette.ink },
+  sub: { color: Palette.neutral, marginTop: 8, marginBottom: 8, lineHeight: 20 },
+  section: {
+    marginTop: 20,
+    fontSize: 13,
+    fontWeight: '700',
+    color: Palette.neutral,
+    textTransform: 'uppercase',
+    letterSpacing: 0.4,
+    marginBottom: 6,
   },
-  cardTitle: { fontWeight: '700', marginBottom: 4 },
-  meta: { color: '#6B7280', marginTop: 4, fontSize: 13 },
-  warn: { color: '#B45309', marginTop: 4 },
-  mono: { fontFamily: 'monospace', fontSize: 11, color: '#374151' },
+  hint: { color: Palette.neutral, fontSize: 13, lineHeight: 18, marginBottom: 10 },
+  chipWrap: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
+  chip: {
+    borderRadius: 999,
+    borderWidth: 1,
+    borderColor: Palette.border,
+    backgroundColor: Palette.surface,
+    paddingHorizontal: 12,
+    paddingVertical: 8,
+  },
+  chipOn: { backgroundColor: Palette.primary, borderColor: Palette.primary },
+  chipText: { color: Palette.ink, fontWeight: '600', fontSize: 13 },
+  chipTextOn: { color: Palette.white },
+  notes: {
+    minHeight: 110,
+    borderWidth: 1,
+    borderColor: Palette.border,
+    borderRadius: 12,
+    backgroundColor: Palette.surface,
+    padding: 12,
+    color: Palette.ink,
+    fontSize: 15,
+    lineHeight: 21,
+  },
 });

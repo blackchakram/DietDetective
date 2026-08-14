@@ -13,6 +13,7 @@ import {
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { IngredientList } from '@/components/IngredientList';
+import { Palette } from '@/constants/Colors';
 import { saveMealLog } from '@/src/lib/db/queries';
 import {
   clearFoodLogDraft,
@@ -28,10 +29,10 @@ import type { ParsedIngredient } from '@/src/lib/types';
 type TopMode = 'idle' | 'manual';
 
 const ACTIONS = [
-  { key: 'box', label: 'Box\nphoto', color: '#2563EB' },
-  { key: 'label', label: 'Label\nphoto', color: '#1F2937' },
-  { key: 'manual', label: 'Add\nmanual', color: '#0F766E' },
-  { key: 'previous', label: 'Past\nfood', color: '#6B7280' },
+  { key: 'box', label: 'Box\nphoto', color: Palette.tertiary },
+  { key: 'label', label: 'Label\nphoto', color: Palette.ink },
+  { key: 'manual', label: 'Add\nmanual', color: Palette.secondary },
+  { key: 'previous', label: 'Past\nfood', color: Palette.neutral },
 ] as const;
 
 export default function LogFoodScreen() {
@@ -208,7 +209,7 @@ export default function LogFoodScreen() {
               <TextInput
                 style={styles.input}
                 placeholder="Type an ingredient…"
-                placeholderTextColor="#9CA3AF"
+                placeholderTextColor={Palette.neutral}
                 value={query}
                 onChangeText={setQuery}
                 autoCapitalize="none"
@@ -283,7 +284,7 @@ export default function LogFoodScreen() {
           </Pressable>
           <Pressable style={styles.logBtn} onPress={confirmLog} disabled={saving}>
             {saving ? (
-              <ActivityIndicator color="#fff" />
+              <ActivityIndicator color={Palette.white} />
             ) : (
               <Text style={styles.logText}>Log</Text>
             )}
@@ -313,7 +314,7 @@ export default function LogFoodScreen() {
 }
 
 const styles = StyleSheet.create({
-  safe: { flex: 1, backgroundColor: '#F7F5F2' },
+  safe: { flex: 1, backgroundColor: Palette.canvas },
   header: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -321,26 +322,26 @@ const styles = StyleSheet.create({
     paddingHorizontal: 16,
     paddingVertical: 10,
   },
-  cancel: { color: '#2563EB', fontWeight: '700', width: 56 },
-  headerTitle: { fontSize: 17, fontWeight: '800', color: '#111827' },
+  cancel: { color: Palette.tertiary, fontWeight: '700', width: 56 },
+  headerTitle: { fontSize: 17, fontWeight: '800', color: Palette.ink },
   warning: {
     marginHorizontal: 16,
     marginBottom: 8,
-    backgroundColor: '#FFF7ED',
-    borderColor: '#FDBA74',
+    backgroundColor: Palette.primarySoft,
+    borderColor: Palette.secondary,
     borderWidth: 1,
     borderRadius: 12,
     padding: 12,
   },
-  warningText: { color: '#9A3412', lineHeight: 20, fontSize: 14 },
+  warningText: { color: Palette.secondary, lineHeight: 20, fontSize: 14 },
   topPane: {
     flex: 1,
     marginHorizontal: 16,
     marginBottom: 8,
-    backgroundColor: '#fff',
+    backgroundColor: Palette.surface,
     borderRadius: 16,
     borderWidth: 1,
-    borderColor: '#E5E7EB',
+    borderColor: Palette.border,
     padding: 14,
     minHeight: 180,
   },
@@ -352,7 +353,7 @@ const styles = StyleSheet.create({
   paneLabel: {
     fontSize: 13,
     fontWeight: '700',
-    color: '#6B7280',
+    color: Palette.neutral,
     marginBottom: 10,
     textTransform: 'uppercase',
     letterSpacing: 0.4,
@@ -365,30 +366,30 @@ const styles = StyleSheet.create({
   },
   input: {
     flex: 1,
-    backgroundColor: '#F9FAFB',
+    backgroundColor: Palette.canvas,
     borderWidth: 1,
-    borderColor: '#D1D5DB',
+    borderColor: Palette.border,
     borderRadius: 12,
     paddingHorizontal: 12,
     paddingVertical: 10,
     fontSize: 15,
-    color: '#111827',
+    color: Palette.ink,
   },
   addBtn: {
     width: 44,
     height: 44,
     borderRadius: 12,
-    backgroundColor: '#0F766E',
+    backgroundColor: Palette.secondary,
     alignItems: 'center',
     justifyContent: 'center',
   },
   addBtnDisabled: { opacity: 0.4 },
-  addBtnText: { color: '#fff', fontSize: 26, fontWeight: '400', lineHeight: 28 },
+  addBtnText: { color: Palette.white, fontSize: 26, fontWeight: '400', lineHeight: 28 },
   suggestBox: {
-    backgroundColor: '#F9FAFB',
+    backgroundColor: Palette.canvas,
     borderRadius: 10,
     borderWidth: 1,
-    borderColor: '#E5E7EB',
+    borderColor: Palette.border,
     marginBottom: 8,
     overflow: 'hidden',
     maxHeight: 140,
@@ -397,9 +398,9 @@ const styles = StyleSheet.create({
     paddingHorizontal: 12,
     paddingVertical: 8,
     borderBottomWidth: 1,
-    borderBottomColor: '#F3F4F6',
+    borderBottomColor: Palette.canvas,
   },
-  suggestText: { fontSize: 14, color: '#374151' },
+  suggestText: { fontSize: 14, color: Palette.ink },
   emptyBox: {
     flex: 1,
     alignItems: 'center',
@@ -407,13 +408,13 @@ const styles = StyleSheet.create({
     padding: 20,
   },
   emptyText: {
-    color: '#9CA3AF',
+    color: Palette.neutral,
     textAlign: 'center',
     fontSize: 16,
     lineHeight: 24,
   },
   ingredientScroll: { paddingBottom: 8 },
-  productTitle: { fontSize: 16, fontWeight: '800', color: '#111827', marginBottom: 8 },
+  productTitle: { fontSize: 16, fontWeight: '800', color: Palette.ink, marginBottom: 8 },
   confirmRow: {
     flexDirection: 'row',
     gap: 10,
@@ -424,20 +425,20 @@ const styles = StyleSheet.create({
     flex: 1,
     borderRadius: 12,
     borderWidth: 1,
-    borderColor: '#D1D5DB',
+    borderColor: Palette.border,
     paddingVertical: 12,
     alignItems: 'center',
-    backgroundColor: '#fff',
+    backgroundColor: Palette.surface,
   },
-  clearText: { fontWeight: '700', color: '#4B5563', fontSize: 16 },
+  clearText: { fontWeight: '700', color: Palette.ink, fontSize: 16 },
   logBtn: {
     flex: 1,
     borderRadius: 12,
     paddingVertical: 12,
     alignItems: 'center',
-    backgroundColor: '#059669',
+    backgroundColor: Palette.primary,
   },
-  logText: { fontWeight: '700', color: '#fff', fontSize: 16 },
+  logText: { fontWeight: '700', color: Palette.white, fontSize: 16 },
   actionRow: {
     flexDirection: 'row',
     gap: 8,
@@ -452,10 +453,10 @@ const styles = StyleSheet.create({
   },
   squareActive: {
     borderWidth: 3,
-    borderColor: '#99F6E4',
+    borderColor: Palette.tertiary,
   },
   squareLabel: {
-    color: '#fff',
+    color: Palette.white,
     fontWeight: '700',
     fontSize: 12,
     textAlign: 'center',

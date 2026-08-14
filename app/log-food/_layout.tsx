@@ -1,12 +1,14 @@
 import { Stack } from 'expo-router';
 
+import { Palette } from '@/constants/Colors';
+
 export default function LogFoodLayout() {
   return (
     <Stack
       screenOptions={{
-        headerStyle: { backgroundColor: '#F7F5F2' },
+        headerStyle: { backgroundColor: Palette.canvas },
         headerShadowVisible: false,
-        headerTintColor: '#111827',
+        headerTintColor: Palette.ink,
       }}
     >
       <Stack.Screen name="index" options={{ title: 'Log food', headerShown: false }} />
